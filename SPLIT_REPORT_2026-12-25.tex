@@ -1,0 +1,38 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}\usepackage[margin=1.8cm]{geometry}\usepackage{fvextra}
+\title{InkscapeTypographyPlugin: report of the split into src\_, doc\_ and test\_}\date{2026-12-25}
+\begin{document}\maketitle
+Historical record, in Spanish, as written that day: what was compared before and after, what passed, what was
+\textbf{not} tested and what was left to decide. Names and paths are those of that date and may have changed since.
+Lines about credentials and personal data were left out.
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\footnotesize]
+PRUEBA DE DIVISION inkcapePulgin -> src_ / doc_ / test_ InkcapePulgin   (2026-12-25)
+Origen (solo lectura): ~/code/minervarr/inkcapePulgin (29 ficheros versionados). Destino: ~/pkg_t30/split/minervarr/{src,doc,test}_InkcapePulgin, cada uno git init -b main + 1 commit "initial import" (autor nava, sin trailers, sin remoto, sin push). Sin submodulos ni copias.
+
+1. ARBOL Y CONTEOS
+src_InkcapePulgin (14)  .gitignore LICENSE COPYING tipografia.py tipografia.inx install.sh presentacion/(6 .py) data/defaults.json packaging/arch/PKGBUILD
+doc_InkcapePulgin (11)  README.md(+cabecera SPLIT LAYOUT) .gitignore docs/manual/ (LaTeX, 6 capitulos, refs.bib, latexmkrc)
+test_InkcapePulgin (7)  CMakeLists.txt .gitignore tests/(4 test_*.py + fixtures/sample.svg)
+Total 32 = 29 + 3 (.gitignore adicionales x2 y CMakeLists).
+
+2. DECISIONES
+- Las pruebas no se tocaron (cero cambios en los .py): insertan en sys.path su carpeta padre (ahora test_, sin el paquete) y el paquete `presentacion` se encuentra por PYTHONPATH=${INK_INEX_DIR}:${INK_SRC_DIR}.
+- test CMakeLists raiz (proyecto NONE, no hay nada que compilar): un test ctest inkcape_unittest = comando original `python3 -m unittest discover -s tests -v`. Variables de cache: INK_SRC_DIR (defecto ../src_InkcapePulgin; si falta: FATAL_ERROR claro), INK_DOC_DIR (solo aviso STATUS), INK_INKEX_DIR (defecto /usr/share/inkscape/extensions; sin inkex test_apply se salta, como en el original).
+- LICENSE: existe en el original (y COPYING GPL): ambos a src_. PKGBUILD e install.sh a src_ (empaquetan); PKGBUILD usa $startdir/../.. = raiz de src_, sigue funcionando.
+- Rutas ~: ninguna en src_ ni test_. En doc_: docs/manual/latexmkrc linea 16 (historica).
+
+3. TABLA DE PRUEBAS
+prueba                    linea base (original, 3 corridas)   reparto (test_InkcapePulgin, 3 corridas)
+unittest (17 tests)       OK, 17/17                           inkcape_unittest Passed, Ran 17 OK
+Manual LaTeX              latexmk -lualatex rc 0, 13 pag.     doc_: rc 0, 13 pag.
+Sin diferencias. Ninguna intermitente. El conjunto en ctest es 1 test (el original no tenia ctest; es un registro del comando original).
+
+4. QUE HABRIA QUE CAMBIAR EN EL ORIGINAL Y CONSUMIDORES
+- README y capitulo 05 del manual describen el comando de pruebas del repo unico (`PYTHONPATH=...:. python3 -m unittest discover -s tests`): ya no funciona dentro de src_ (no tiene tests/); usar el ctest de test_ (cabecera en README de doc_).
+- Un PKGBUILD que clonara el repo unico tendria que apuntar a src_InkcapePulgin; no se cambio.
+
+5. NO CLASIFICADO / A CONFIRMAR
+- Nada sin clasificar. Scratch: _scratch/{orig_InkcapePulgin,b_ink,tex_ink_*}.
+
+\end{Verbatim}
+\end{document}
